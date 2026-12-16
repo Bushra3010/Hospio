@@ -36,23 +36,5 @@ export const fonts = {
   extrabold: 'Inter_800ExtraBold',
 };
 
-// Colours for list dots, in order (like the client's category table).
-export const dotColors = ['#2563EB', '#0891B2', '#7C3AED', '#DB2777', '#EA580C', '#16A34A', '#CA8A04', '#475569'];
-
 export const radius = { sm: 10, md: 14, lg: 20, pill: 999 };
 export const space = (n: number) => n * 4;
-
-export const statusColors: Record<string, { fg: string; bg: string }> = {
-  applied: { fg: colors.primary, bg: colors.primarySoft },
-  reviewed: { fg: colors.warning, bg: colors.warningSoft },
-  shortlisted: { fg: colors.success, bg: colors.successSoft },
-  hired: { fg: colors.success, bg: colors.successSoft },
-  rejected: { fg: colors.danger, bg: colors.accentSoft },
-  requested: { fg: colors.warning, bg: colors.warningSoft },
-  confirmed: { fg: colors.success, bg: colors.successSoft },
-  declined: { fg: colors.danger, bg: colors.accentSoft },
-  cancelled: { fg: colors.muted, bg: colors.neutralSoft },
-  open: { fg: colors.success, bg: colors.successSoft },
-  active: { fg: colors.success, bg: colors.successSoft },
-  closed: { fg: colors.muted, bg: colors.neutralSoft },
-};

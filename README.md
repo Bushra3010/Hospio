@@ -1,12 +1,12 @@
-# Hospiojob mobile app
+# HospioJob: locum app
 
-A mobile app for healthcare hiring, modelled on hospiojob.com:
+A simple app for hourly healthcare work (locum), like a ride-sharing board:
 
-- **Jobs**: search and filter by specialization, location, hospital, experience, minimum salary (LPA) and job type; sort by latest, salary or experience; save jobs; apply with a note; track status (applied, reviewed, shortlisted, hired, rejected).
-- **Locum shifts**: browse shifts by specialization, location, hospital, date, timing, minimum pay and open slots; request a shift; hospitals confirm or decline within the slot limit.
-- **Healthcare marketplace**: 6 categories (licensing, furniture & equipment, ICU/OT/cath lab setup, medical equipment, NABH/NABL consultants, rent/lease); filter by service type, listing type, availability, budget and verified vendors; send enquiries.
-- **Accounts**: job seeker, hospital/recruiter, vendor/consultant, plus an admin who verifies hospitals and vendors.
-- **Profiles**: seeker profile with resume upload (PDF/Word, 5 MB); hospital and vendor profiles.
+- **Post a requirement**: anyone (a hospital, clinic or family) posts who they need (doctor, nurse, dentist, physiotherapist, lab technician, pharmacist, caretaker or other), the date, start time, hours (1–24), pay (per hour or total), place and a phone number.
+- **Find work**: doctors, nurses and helpers browse open requirements by role, city and day, and **call or WhatsApp the poster directly**. No account is needed to browse or call.
+- **Manage posts**: the poster can edit a post, mark it **Filled** (it leaves search), reopen it or delete it. Shifts that already ended today drop out of search on their own.
+- **Home**: an advertisement banner (placeholder slides in `mobile/src/components/HeroBanner.tsx`), a "Post a locum requirement" button, today's numbers, roles and the latest posts.
+- **Accounts**: name + mobile number + password, only needed to post.
 - **Languages**: English, मराठी, हिन्दी.
 
 ```
@@ -28,16 +28,14 @@ Then:
 - **Phone:** install **Expo Go** and scan the QR code.
 - **iOS Simulator:** press `i`. **Android emulator:** press `a`. **Browser:** press `w`.
 
-On the **Log in** screen, tap one of the demo accounts (Job seeker, Hospital, Vendor, Admin) to log in with one tap. You can also register new accounts; they live in the demo data too.
+Browsing and calling work without logging in. To post, open **Log in** and tap a demo account, or register a new one (it lives in the demo data too).
 
-Anything you change (applications, job posts, shifts, listings, verifications) is saved on that device only. **Account → Reset demo data** puts everything back to the starting data. Resume upload records the file name, but files are not stored, so "View resume" is not available in demo mode.
+Anything you change (accounts, posts, filled status) is saved on that device only. **Account → Reset demo data** puts everything back to the starting data.
 
-| Role | Email | Password |
+| Demo account | Mobile number | Password |
 |---|---|---|
-| Job seeker | seeker@hospiojob.test | demo1234 |
-| Hospital | hospital@hospiojob.test | demo1234 |
-| Vendor | vendor@hospiojob.test | demo1234 |
-| Admin | admin@hospiojob.test | admin1234 |
+| Rahul Deshmukh (posts requirements) | 9876500001 | demo1234 |
+| Dr. Priya Patil (looks for work) | 9876500002 | demo1234 |
 
 ## Run it with the real backend
 
@@ -57,7 +55,7 @@ cd mobile
 EXPO_PUBLIC_API_URL=http://192.168.1.10:4000 npx expo start
 ```
 
-`npm run seed -- --reset` wipes the database and reseeds. Data lives in `backend/data/`, uploaded resumes in `backend/uploads/`. The same demo logins work.
+`npm run seed -- --reset` wipes the database and reseeds. Data lives in `backend/data/locum.db`. The same demo logins work.
 
 ## Checks
 
@@ -71,6 +69,7 @@ cd mobile && npx tsc --noEmit && npx expo lint
 - Set `JWT_SECRET` to a long random value (the server warns when it is missing).
 - Dates use India time (`TZ` defaults to `Asia/Kolkata`).
 - Turn demo mode off by setting `EXPO_PUBLIC_API_URL` for builds (without it the app uses dummy data).
-- Host the backend somewhere with a persistent disk for `data/` and `uploads/` (or move to Postgres and object storage), serve it over HTTPS, and set `EXPO_PUBLIC_API_URL` for builds.
+- Host the backend somewhere with a persistent disk for `data/` (or move to Postgres), serve it over HTTPS, and set `EXPO_PUBLIC_API_URL` for builds.
 - Build store binaries with EAS: `npx eas-cli@latest build`.
-- Not built yet: password reset, email/SMS/push notifications, payments.
+- Replace the placeholder ad slides in `mobile/src/components/HeroBanner.tsx` with real ads.
+- Not built yet: OTP login, password reset, reporting fake posts, push notifications, payments.

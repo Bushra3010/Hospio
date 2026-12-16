@@ -2,19 +2,15 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { ActivityIndicator, View } from 'react-native';
 import { api, loadToken, setToken } from './api';
 import { colors } from './theme';
-import type { Org, Role, SeekerProfile, User } from './types';
+import type { User } from './types';
 
-interface MeResponse { user: User; profile?: SeekerProfile; org?: Org }
-export interface RegisterInput {
-  role: Exclude<Role, 'admin'>; name: string; email: string; phone?: string; password: string; orgName?: string; city?: string;
-}
+interface MeResponse { user: User }
+export interface RegisterInput { name: string; phone: string; password: string; city?: string }
 
 interface AuthState {
   ready: boolean;
   user: User | null;
-  profile: SeekerProfile | null;
-  org: Org | null;
-  login: (email: string, password: string) => Promise<void>;
+  login: (phone: string, password: string) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -41,8 +37,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })();
   }, [refresh]);
 
-  const login = async (email: string, password: string) => {
-    const r = await api.post<{ token: string }>('/auth/login', { email, password });
+  const login = async (phone: string, password: string) => {
+    const r = await api.post<{ token: string }>('/auth/login', { phone, password });
     await setToken(r.token);
     await refresh();
   };
@@ -55,7 +51,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider value={{
-      ready, user: me?.user ?? null, profile: me?.profile ?? null, org: me?.org ?? null, login, register, logout, refresh,
+      ready, user: me?.user ?? null, login, register, logout, refresh,
     }}>
       {/* Hold screens until the saved token is loaded, so their first requests are authenticated. */}
       {ready ? children : (

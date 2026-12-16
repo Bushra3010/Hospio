@@ -5,8 +5,8 @@ import {
 import { Text, TextInput } from '@/components/Text';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, dotColors, radius, statusColors } from '@/lib/theme';
-import { cap, initials } from '@/lib/format';
+import { colors, radius } from '@/lib/theme';
+import { initials } from '@/lib/format';
 
 export function Screen({ children, refreshing, onRefresh, padded = true }: {
   children: React.ReactNode; refreshing?: boolean; onRefresh?: () => void; padded?: boolean;
@@ -79,41 +79,20 @@ export function IconTile({ icon, fg = colors.primary, bg = colors.primarySoft, s
 }
 
 // Full-width stat card: icon tile, label, big value, note.
-export function StatCard({ icon, fg, bg, label, value, note, onPress }: {
-  icon: keyof typeof Ionicons.glyphMap; fg?: string; bg?: string; label: string; value: number | string; note?: string; onPress?: () => void;
+// `compact` stacks the icon above the text, for two cards side by side on a phone.
+export function StatCard({ icon, fg, bg, label, value, note, onPress, compact }: {
+  icon: keyof typeof Ionicons.glyphMap; fg?: string; bg?: string; label: string; value: number | string; note?: string;
+  onPress?: () => void; compact?: boolean;
 }) {
   return (
-    <Card onPress={onPress} style={{ flexDirection: 'row', gap: 16, alignItems: 'flex-start', padding: 20 }}>
-      <IconTile icon={icon} fg={fg} bg={bg} />
+    <Card onPress={onPress} style={[{ flexDirection: compact ? 'column' : 'row', gap: compact ? 10 : 16, alignItems: 'flex-start', padding: compact ? 16 : 20 }]}>
+      <IconTile icon={icon} fg={fg} bg={bg} size={compact ? 44 : 52} />
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ color: colors.muted, fontSize: 15, fontWeight: '500' }}>{label}</Text>
-        <Text style={{ color: colors.text, fontSize: 30, fontWeight: '800', letterSpacing: -0.5 }}>{value}</Text>
+        <Text style={{ color: colors.text, fontSize: compact ? 28 : 30, fontWeight: '800', letterSpacing: -0.5 }}>{value}</Text>
+        <Text style={{ color: colors.muted, fontSize: 14, fontWeight: '500' }}>{label}</Text>
         {note ? <Text style={[s.muted, { fontSize: 14 }]}>{note}</Text> : null}
       </View>
     </Card>
-  );
-}
-
-// Card with a title and a two-column table (uppercase header, coloured dots).
-export function TableCard({ title, columns, rows, onRowPress }: {
-  title: string; columns: [string, string]; rows: { label: string; value: number | string }[]; onRowPress?: (label: string) => void;
-}) {
-  return (
-    <View style={[s.card, { padding: 0, overflow: 'hidden' }]}>
-      <Text style={[s.h2, { padding: 20, paddingBottom: 16 }]}>{title}</Text>
-      <View style={[s.tableRow, { backgroundColor: colors.tableHead, paddingVertical: 12 }]}>
-        <Text style={[s.tableHead, { flex: 1 }]}>{columns[0].toUpperCase()}</Text>
-        <Text style={s.tableHead}>{columns[1].toUpperCase()}</Text>
-      </View>
-      {rows.map((r, i) => (
-        <Pressable key={r.label} onPress={onRowPress ? () => onRowPress(r.label) : undefined}
-          style={({ pressed }) => [s.tableRow, pressed && onRowPress && { backgroundColor: colors.tableHead }]}>
-          <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: dotColors[i % dotColors.length] }} />
-          <Text style={{ flex: 1, fontSize: 16, color: colors.text }} numberOfLines={1}>{r.label}</Text>
-          <Text style={{ fontSize: 16, color: colors.text, fontWeight: '500' }}>{r.value}</Text>
-        </Pressable>
-      ))}
-    </View>
   );
 }
 
@@ -246,15 +225,6 @@ export function Badge({ label, fg = colors.primary, bg = colors.primarySoft, ico
   );
 }
 
-export const StatusBadge = ({ status }: { status: string }) => {
-  const c = statusColors[status] ?? { fg: colors.muted, bg: colors.neutralSoft };
-  return <Badge label={cap(status)} fg={c.fg} bg={c.bg} />;
-};
-
-export const VerifiedBadge = ({ label = 'Verified' }: { label?: string }) => (
-  <Badge label={label} icon="shield-checkmark" fg={colors.success} bg={colors.successSoft} />
-);
-
 export function Avatar({ name, size = 44, color = colors.primary }: { name: string; size?: number; color?: string }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 3, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
@@ -308,15 +278,6 @@ export function Logo({ size = 24 }: { size?: number }) {
   );
 }
 
-export function StatTile({ value, label, onPress }: { value: number | string; label: string; onPress?: () => void }) {
-  return (
-    <Card style={{ flex: 1, alignItems: 'center', paddingVertical: 16, gap: 2 }} onPress={onPress}>
-      <Text style={{ fontSize: 26, fontWeight: '800', color: colors.primary, letterSpacing: -0.5 }}>{value}</Text>
-      <Text style={[s.muted, { fontSize: 12, textAlign: 'center' }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{label}</Text>
-    </Card>
-  );
-}
-
 export function ListRow({ icon, title, subtitle, onPress, right }: {
   icon: keyof typeof Ionicons.glyphMap; title: string; subtitle?: string; onPress?: () => void; right?: React.ReactNode;
 }) {
@@ -341,11 +302,6 @@ export const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12,
     backgroundColor: '#fff', borderBottomWidth: 1, borderColor: colors.border,
   },
-  tableRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 16,
-    borderTopWidth: 1, borderColor: colors.border,
-  },
-  tableHead: { fontSize: 13, fontWeight: '600', color: colors.muted, letterSpacing: 1.2 },
   btn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50,
     paddingHorizontal: 20, borderRadius: radius.md, borderWidth: 1,

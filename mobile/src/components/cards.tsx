@@ -1,109 +1,63 @@
 import React from 'react';
-import {
-  Pressable, View,
-} from 'react-native';
-import { Text } from '@/components/Text';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Avatar, Badge, Card, Meta, StatusBadge, VerifiedBadge, s } from './ui';
+import { Text } from '@/components/Text';
+import { Badge, Card, IconTile, s } from './ui';
 import { colors } from '@/lib/theme';
-import { ago, lpa, niceDate, rupees, years } from '@/lib/format';
-import type { Job, Listing, Shift } from '@/lib/types';
+import { ROLE_ICONS } from '@/lib/locum';
+import { useI18n } from '@/lib/i18n';
+import { callNumber } from '@/lib/contact';
+import { dayLabel, endTime, rupees, time12 } from '@/lib/format';
+import type { Post } from '@/lib/types';
 
-export function JobCard({ job, onToggleSave }: { job: Job; onToggleSave?: (job: Job) => void }) {
+// One locum requirement, laid out like a ride card: time on the left, who/where in the middle, pay on the right,
+// and a Call button so people can phone straight from the list.
+export function PostCard({ post }: { post: Post }) {
+  const { t } = useI18n();
+  const filled = post.status === 'filled';
   return (
-    <Card onPress={() => router.push(`/jobs/${job.id}`)} style={{ gap: 10 }}>
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <Avatar name={job.org_name} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={s.h3} numberOfLines={2}>{job.title}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Text style={s.muted} numberOfLines={1}>{job.org_name}</Text>
-            {job.org_verified && <Ionicons name="shield-checkmark" size={14} color={colors.success} />}
+    <Card onPress={() => router.push(`/posts/${post.id}`)} style={{ padding: 0, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', padding: 16, gap: 14 }}>
+        <View style={{ width: 74, gap: 2 }}>
+          <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text }}>{time12(post.start_time)}</Text>
+          <View style={{ width: 2, height: 14, backgroundColor: colors.border, marginLeft: 6 }} />
+          <Text style={{ fontSize: 13, color: colors.muted }}>{endTime(post.start_time, post.hours)}</Text>
+          <View style={{ alignSelf: 'flex-start', marginTop: 6, backgroundColor: colors.primarySoft, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 }}>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>{post.hours} {t('hrs')}</Text>
           </View>
         </View>
-        {onToggleSave && (
-          <Pressable onPress={() => onToggleSave(job)} hitSlop={10} accessibilityLabel={job.is_saved ? 'Unsave job' : 'Save job'}>
-            <Ionicons name={job.is_saved ? 'bookmark' : 'bookmark-outline'} size={22} color={colors.primary} />
-          </Pressable>
-        )}
-      </View>
-      <View style={[s.wrap, { gap: 12 }]}>
-        <Meta icon="location-outline" text={job.location} />
-        <Meta icon="briefcase-outline" text={years(job.exp_min, job.exp_max)} />
-        <Meta icon="cash-outline" text={lpa(job.salary_min, job.salary_max)} />
-        <Meta icon="people-outline" text={`${job.openings} Opening${job.openings === 1 ? '' : 's'}`} />
-      </View>
-      <View style={[s.wrap, { alignItems: 'center' }]}>
-        <Badge label={job.specialization} />
-        <Badge label={job.job_type} fg={colors.accent} bg={colors.accentSoft} />
-        <Text style={[s.metaText, { marginLeft: 'auto' }]}>{ago(job.created_at)}</Text>
-      </View>
-    </Card>
-  );
-}
-
-export function ShiftCard({ shift }: { shift: Shift }) {
-  return (
-    <Card onPress={() => router.push(`/shifts/${shift.id}`)} style={{ gap: 10 }}>
-      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        <View style={{ width: 52, alignItems: 'center', backgroundColor: colors.primarySoft, borderRadius: 14, paddingVertical: 7 }}>
-          <Text style={{ fontSize: 11, color: colors.primary, fontWeight: '700' }}>{niceDate(shift.date).split(' ')[1].toUpperCase()}</Text>
-          <Text style={{ fontSize: 20, color: colors.primary, fontWeight: '800' }}>{niceDate(shift.date).split(' ')[0]}</Text>
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={s.h3} numberOfLines={2}>{shift.title}</Text>
+        <View style={{ flex: 1, gap: 4 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <IconTile icon={ROLE_ICONS[post.role] ?? 'briefcase-outline'} size={30} />
+            <Text style={[s.h3, { flex: 1 }]} numberOfLines={1}>{t(`role_${post.role}` as any)}</Text>
+          </View>
+          {post.specialty ? <Text style={[s.muted, { color: colors.text }]} numberOfLines={1}>{post.specialty}</Text> : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Text style={s.muted} numberOfLines={1}>{shift.org_name}</Text>
-            {shift.org_verified && <Ionicons name="shield-checkmark" size={14} color={colors.success} />}
+            <Ionicons name="location-outline" size={14} color={colors.muted} />
+            <Text style={[s.metaText, { flex: 1 }]} numberOfLines={1}>
+              {[post.place_name, post.area, post.city].filter(Boolean).join(' · ')}
+            </Text>
           </View>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
-          <Text style={{ fontSize: 17, fontWeight: '800', color: colors.success }}>{rupees(shift.pay)}</Text>
-          <Text style={s.metaText}>per shift</Text>
+          <Text style={{ fontSize: 17, fontWeight: '800', color: colors.success }}>{rupees(post.pay)}</Text>
+          <Text style={s.metaText}>{post.pay_type === 'hour' ? t('perHour') : t('total')}</Text>
         </View>
       </View>
-      <View style={[s.wrap, { gap: 12 }]}>
-        <Meta icon="location-outline" text={shift.location} />
-        <Meta icon="time-outline" text={`${shift.timing}${shift.start_time ? ` · ${shift.start_time}–${shift.end_time ?? ''}` : ''}`} />
-      </View>
-      <View style={[s.wrap, { alignItems: 'center' }]}>
-        <Badge label={shift.specialization} />
-        {shift.open_slots > 0
-          ? <Badge label={`${shift.open_slots} of ${shift.slots} open`} fg={colors.success} bg={colors.successSoft} />
-          : <Badge label="Full" fg={colors.muted} bg={colors.neutralSoft} />}
-      </View>
-    </Card>
-  );
-}
-
-export function ListingCard({ listing, categoryName }: { listing: Listing; categoryName?: string }) {
-  return (
-    <Card onPress={() => router.push(`/listings/${listing.id}`)} style={{ gap: 8 }}>
-      <View style={s.wrap}>
-        {categoryName && <Badge label={categoryName} fg={colors.muted} bg={colors.neutralSoft} />}
-        <Badge label={listing.listing_type} fg={colors.accent} bg={colors.accentSoft} />
-      </View>
-      <Text style={s.h3}>{listing.title}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Text style={s.muted}>{listing.org_name}</Text>
-        {listing.org_verified && <VerifiedBadge />}
-      </View>
-      <Meta icon="location-outline" text={`${listing.location} · ${listing.service_type}`} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ fontSize: 16, fontWeight: '800', color: colors.text }}>
-          {rupees(listing.price)} {listing.price != null && listing.price_unit ? <Text style={s.metaText}>{listing.price_unit}</Text> : null}
-        </Text>
-        <StatusBadgeAvailability value={listing.availability} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: colors.tableHead, borderTopWidth: 1, borderColor: colors.border }}>
+        <Ionicons name="calendar-outline" size={15} color={colors.primary} />
+        <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }}>{dayLabel(post.date, t)}</Text>
+        {filled && <Badge label={t('filled')} fg={colors.muted} bg={colors.neutralSoft} />}
+        <View style={{ flex: 1 }} />
+        {!filled && (
+          <Pressable onPress={() => callNumber(post.contact_phone)} hitSlop={6} accessibilityRole="button"
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.success, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }, pressed && { opacity: 0.8 }]}>
+            <Ionicons name="call" size={14} color="#fff" />
+            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13 }}>{t('call')}</Text>
+          </Pressable>
+        )}
       </View>
     </Card>
   );
 }
-
-function StatusBadgeAvailability({ value }: { value: string }) {
-  if (value === 'Available') return <Badge label={value} fg={colors.success} bg={colors.successSoft} />;
-  if (value === 'Limited availability') return <Badge label="Limited" fg={colors.warning} bg={colors.warningSoft} />;
-  return <Badge label={value} fg={colors.muted} bg={colors.neutralSoft} />;
-}
-
-export { StatusBadge };

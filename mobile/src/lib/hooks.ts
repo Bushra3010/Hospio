@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { api } from './api';
-import type { Meta } from './types';
 
 interface Loaded<T> { key: string | null; data: T | null; error: string | null }
 
@@ -50,13 +49,4 @@ export function useFetch<T>(path: string | null, query?: Record<string, any>) {
 
   const loading = path ? loaded.key !== key || refreshing : false;
   return { data: loaded.data, error: loaded.key === key ? loaded.error : null, loading, reload, setData };
-}
-
-let metaCache: Meta | null = null;
-export function useMeta() {
-  const [meta, setMeta] = useState<Meta | null>(metaCache);
-  useEffect(() => {
-    api.get<Meta>('/meta').then((m) => { metaCache = m; setMeta(m); }).catch(() => {});
-  }, []);
-  return meta;
 }

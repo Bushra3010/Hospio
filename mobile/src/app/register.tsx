@@ -1,57 +1,46 @@
 import React, { useState } from 'react';
+import { View } from 'react-native';
+import { Stack, router } from 'expo-router';
 import { Text } from '@/components/Text';
-import { router, useLocalSearchParams } from 'expo-router';
-import { Btn, ErrorBox, Field, Screen, Segmented, Select, s } from '@/components/ui';
-import { useAuth, RegisterInput } from '@/lib/auth';
-import { useMeta } from '@/lib/hooks';
-
-type R = RegisterInput['role'];
+import { Btn, ErrorBox, Field, Logo, Screen, Select, s } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
+import { CITIES, cleanPhone } from '@/lib/locum';
 
 export default function Register() {
-  const params = useLocalSearchParams<{ role?: string }>();
   const { register } = useAuth();
-  const meta = useMeta();
-  const [role, setRole] = useState<R>(params.role === 'recruiter' || params.role === 'vendor' ? params.role : 'seeker');
-  const [f, setF] = useState({ name: '', email: '', phone: '', password: '', confirm: '', orgName: '', city: '' });
+  const { t } = useI18n();
+  const [f, setF] = useState({ name: '', phone: '', password: '', city: '' });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof f) => (v: string | null) => setF((x) => ({ ...x, [k]: v ?? '' }));
+  const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
 
   const submit = async () => {
     setError(null);
-    if (f.password !== f.confirm) return setError('Passwords do not match');
+    if (!f.name.trim()) return setError(t('yourName'));
+    if (!cleanPhone(f.phone)) return setError(t('phone'));
+    if (f.password.length < 6) return setError(t('passwordHint'));
     setBusy(true);
     try {
-      await register({ role, name: f.name, email: f.email.trim(), phone: f.phone || undefined, password: f.password,
-        orgName: role === 'seeker' ? undefined : f.orgName, city: f.city || undefined });
-      router.replace(role === 'seeker' ? '/seeker/profile' : '/account');
-    } catch (e: any) {
-      setError(e.message);
-    } finally { setBusy(false); }
+      await register({ ...f, city: f.city || undefined });
+      if (router.canGoBack()) router.back(); else router.replace('/');
+    } catch (e: any) { setError(e.message); } finally { setBusy(false); }
   };
 
   return (
     <Screen>
-      <Segmented value={role} onChange={setRole} options={[
-        { value: 'seeker', label: 'Job seeker' }, { value: 'recruiter', label: 'Hospital' }, { value: 'vendor', label: 'Vendor' },
-      ]} />
-      <Text style={s.muted}>
-        {role === 'seeker' && 'Build your profile, apply for jobs and book locum shifts.'}
-        {role === 'recruiter' && 'Post vacancies and locum shifts, review applicants and shortlist professionals.'}
-        {role === 'vendor' && 'List equipment, services, consultancy or property on the healthcare marketplace.'}
-      </Text>
+      <Stack.Screen options={{ title: t('createAccount') }} />
+      <View style={{ alignItems: 'center', gap: 6, paddingVertical: 16 }}>
+        <Logo size={30} />
+        <Text style={[s.muted, { textAlign: 'center' }]}>{t('registerSub')}</Text>
+      </View>
       {error && <ErrorBox message={error} />}
-      {role !== 'seeker' && (
-        <Field label={role === 'recruiter' ? 'Hospital / clinic name' : 'Company name'} value={f.orgName} onChangeText={set('orgName')} />
-      )}
-      <Field label={role === 'seeker' ? 'Full name' : 'Contact person'} value={f.name} onChangeText={set('name')} autoComplete="name" />
-      <Field label="Email address" value={f.email} onChangeText={set('email')} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-      <Field label="Mobile number" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" placeholder="9876543210" />
-      <Select label="City" value={f.city} options={meta?.locations ?? []} onChange={set('city')} placeholder="Choose city" />
-      <Field label="Password" value={f.password} onChangeText={set('password')} secureTextEntry hint="At least 6 characters" />
-      <Field label="Confirm password" value={f.confirm} onChangeText={set('confirm')} secureTextEntry />
-      <Btn title="Create account" onPress={submit} loading={busy} />
-      <Btn title="Already registered? Log in" variant="ghost" onPress={() => router.replace('/login')} />
+      <Field label={t('yourName')} value={f.name} onChangeText={set('name')} autoComplete="name" />
+      <Field label={t('phone')} value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" placeholder="98765 43210" maxLength={14} />
+      <Field label={t('password')} hint={t('passwordHint')} value={f.password} onChangeText={set('password')} secureTextEntry autoComplete="new-password" />
+      <Select label={t('cityOptional')} value={f.city || null} options={CITIES} placeholder="—" onChange={(v) => set('city')(v ?? '')} />
+      <Btn title={t('createAccount')} onPress={submit} loading={busy} />
+      <Btn title={t('haveAccount')} variant="ghost" onPress={() => router.replace('/login')} />
     </Screen>
   );
 }

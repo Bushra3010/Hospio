@@ -1,61 +1,15 @@
-const SPECIALIZATIONS = [
-  'Cardiology', 'Nursing', 'Pediatrics', 'Radiology', 'Physiotherapy',
-  'Pathology & Laboratory', 'Pharmacy', 'Orthopedics', 'General Medicine',
-  'Emergency Medicine', 'Oncology', 'Gynecology', 'Anesthesiology',
-  'Hospital Administration', 'Critical Care',
-];
-
-const JOB_TYPES = ['Full-time', 'Part-time', 'Contract', 'Locum'];
-const SHIFT_TIMINGS = ['Morning', 'Afternoon', 'Evening', 'Night'];
-
+// Same values as mobile/src/lib/locum.ts.
+const ROLES = ['doctor', 'nurse', 'dentist', 'physio', 'labtech', 'pharmacist', 'attendant', 'other'];
 const CITIES = [
   'Mumbai', 'Pune', 'Nashik', 'Nagpur', 'Aurangabad', 'Thane', 'Navi Mumbai',
   'Kolhapur', 'Solapur', 'Amravati', 'Jalgaon', 'Ahmednagar',
 ];
+const PAY_TYPES = ['hour', 'total'];
 
-const MARKETPLACE_CATEGORIES = [
-  {
-    key: 'licensing',
-    name: 'Hospital License & Registration Services',
-    serviceTypes: ['Hospital registration', 'Clinic registration', 'Fire NOC',
-      'Biomedical waste authorization', 'PCPNDT / MTP registration', 'Pollution & AERB clearances'],
-  },
-  {
-    key: 'furniture',
-    name: 'Hospital Furniture & Equipment',
-    serviceTypes: ['Hospital beds', 'ICU beds', 'Furniture', 'Medical supplies', 'Equipment'],
-  },
-  {
-    key: 'setup',
-    name: 'ICU, OT & Cath Lab Setup Vendors',
-    serviceTypes: ['ICU setup', 'Modular OT', 'Cath lab setup', 'HVAC & medical gas', 'Turnkey hospital project'],
-  },
-  {
-    key: 'equipment',
-    name: 'Medical Equipment Vendors',
-    serviceTypes: ['Diagnostic imaging', 'Patient monitors', 'Laboratory analysers', 'Surgical equipment', 'Dental & ophthalmic'],
-  },
-  {
-    key: 'nabh',
-    name: 'NABH & NABL Consultants',
-    serviceTypes: ['NABH entry-level', 'NABH full accreditation', 'NABL lab accreditation',
-      'Internal audit & gap analysis', 'Documentation & training'],
-  },
-  {
-    key: 'property',
-    name: 'Hospital / Clinic on Rent or Lease',
-    serviceTypes: ['Clinic space', 'Nursing home building', 'Hospital building',
-      'Diagnostic centre space', 'Operational hospital on lease'],
-  },
-];
+// Indian mobile number: 10 digits starting 6–9, optional +91 / 0 in front.
+function cleanPhone(v) {
+  const d = String(v || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+  return /^[6-9]\d{9}$/.test(d) ? d : null;
+}
 
-const LISTING_TYPES = ['Service', 'Product', 'Turnkey project', 'Consultation', 'Rent', 'Lease'];
-const AVAILABILITY = ['Available', 'Limited availability', 'On request'];
-
-const APPLICATION_STATUSES = ['applied', 'reviewed', 'shortlisted', 'rejected', 'hired'];
-const BOOKING_STATUSES = ['requested', 'confirmed', 'declined', 'cancelled'];
-
-module.exports = {
-  SPECIALIZATIONS, JOB_TYPES, SHIFT_TIMINGS, CITIES, MARKETPLACE_CATEGORIES,
-  LISTING_TYPES, AVAILABILITY, APPLICATION_STATUSES, BOOKING_STATUSES,
-};
+module.exports = { ROLES, CITIES, PAY_TYPES, cleanPhone };

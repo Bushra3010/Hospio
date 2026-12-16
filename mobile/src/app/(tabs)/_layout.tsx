@@ -28,16 +28,16 @@ export default function TabsLayout() {
         // Navy bar, white active tab, like the client's sidebar.
         tabBarActiveTintColor: '#FFFFFF',
         tabBarInactiveTintColor: colors.navyMuted,
-        tabBarStyle: { backgroundColor: colors.navy, borderTopWidth: 0, height: 76 + insets.bottom, paddingTop: 8, paddingBottom: insets.bottom + 10, paddingHorizontal: 6 },
+        tabBarStyle: { backgroundColor: colors.navy, borderTopWidth: 0, height: 82 + insets.bottom, paddingTop: 8, paddingBottom: insets.bottom + 12, paddingHorizontal: 6 },
         tabBarItemStyle: { paddingVertical: 2 },
         tabBarIconStyle: { width: 58, height: 32 },
         tabBarLabelStyle: { fontSize: 11, fontFamily: fonts.semibold, marginTop: 4 },
       }}
     >
       <Tabs.Screen name="index" options={{ title: t('home'), tabBarIcon: icon('home-outline') }} />
-      <Tabs.Screen name="jobs" options={{ title: t('jobs'), tabBarIcon: icon('briefcase-outline') }} />
-      <Tabs.Screen name="locum" options={{ title: t('locum'), tabBarIcon: icon('calendar-outline') }} />
-      <Tabs.Screen name="marketplace" options={{ title: t('market'), tabBarIcon: icon('storefront-outline') }} />
+      <Tabs.Screen name="find" options={{ title: t('find'), tabBarIcon: icon('search-outline') }} />
+      <Tabs.Screen name="post" options={{ title: t('post'), tabBarIcon: icon('add-circle-outline') }} />
+      <Tabs.Screen name="my-posts" options={{ title: t('myPosts'), tabBarIcon: icon('list-outline') }} />
       <Tabs.Screen name="account" options={{ title: t('account'), tabBarIcon: icon('person-circle-outline') }} />
     </Tabs>
   );
