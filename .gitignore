@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build outputs and local tooling
+dist/
+.android-deps-repo/
+mobile/android/
+mobile/ios/
+mobile/.expo/
+
+# Backend runtime data (database, uploaded resumes)
+backend/data/
+backend/uploads/
+
+# Secrets and local settings
+.env
+.env*
+!.env.example
+.claude/settings.local.json
+
+# macOS
+.DS_Store
